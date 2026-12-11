@@ -8,7 +8,7 @@ Status: exact choices researched; installation/audit evidence recorded below
 
 Baseline: execution brief 1.1.0 and subsequent npm/local-only user override, 2026-09-24.
 
-No frontend runtime dependency, workspace or shared source package lives here. Use the independently pinned Node 22.23.2 LTS patch and installed npm 10.9.8. The later explicit user instruction selects npm and forbids global installations; see [BRK-DEC-005](DECISIONS.md#brk-dec-005-npm-and-no-global-installations). Root owns `package-lock.json`; the frontend owns its separate lockfile.
+No frontend runtime dependency, workspace or shared source package lives here. Use the independently pinned Node 22.24.0 LTS patch and its bundled npm 10.9.9. The later explicit user instruction selects npm and forbids global installations; see [BRK-DEC-005](DECISIONS.md#brk-dec-005-npm-and-no-global-installations). Root owns `package-lock.json`; the frontend owns its separate lockfile.
 
 ## Version-specific selection
 
@@ -54,3 +54,13 @@ The final full-tree `npm audit` returned zero vulnerabilities after these update
 The owner requested integration of compatible Dependabot updates. The current selections supersede the earlier versions above: @commitlint/cli and @commitlint/config-conventional 21.2.4 together, Prettier 3.9.10, lint-staged 17.6.0 and actions/setup-node 7.1.0 at commit 949feb2413d6458794dcd2491c4babbbce0c15c1. Their MIT licenses and Node requirements fit the pinned toolchain. The action uses Node 24 internally; the selected project Node version is unchanged. Keep the staged formatting task read-only: lint-staged 17.6 can stage all tracked task modifications.
 
 Sources: [commitlint release](https://github.com/conventional-changelog/commitlint/releases/tag/v21.2.4), [Prettier release](https://github.com/prettier/prettier/releases/tag/3.9.10), [lint-staged release](https://github.com/lint-staged/lint-staged/releases/tag/v17.6.0), [setup-node release](https://github.com/actions/setup-node/releases/tag/v7.1.0). Resolved dependency audits, staged hook regressions and exact-candidate checks must pass before merge; release metadata is not evidence of those checks.
+
+## Node.js 22.24.0 and npm 10.9.9 (2026-12-11)
+
+Move the pinned Node.js from 22.23.2 to 22.24.0 and the pinned npm from 10.9.8 to 10.9.9, in `.node-version`, in `engines` and `packageManager` of `package.json`, and in the root entry of `package-lock.json`. Node.js 22.24.0, released on 2026-12-09, is a security release: its changelog entry lists 15 CVE fixes under Notable Changes, and the four rated High are in `http2`, `tls` and `crypto`. Whether the root tooling is exposed to any of them was not studied. Node.js 22.24.0 ships npm 10.9.9, and `engines` is exact under `engine-strict=true`: with only the Node.js pin moved, `npm ci --ignore-scripts` on Node.js 22.24.0 stops with `EBADENGINE`, required npm 10.9.8 and actual 10.9.9.
+
+The frontend moved to the same pins in its pull request 48. The `pinned-integration` job of the root workflow installs the pinned frontend commit with the Node.js of this repository's `.node-version`, so this change also moves the frontend pointer from `039f3b3` to `da7edf8`, the commit that the merge of that pull request put on the frontend's `main`. The move brings 23 frontend commits: pull request 48 is the last of them, and the 22 before it are frontend changes already merged on its `main`, dependency updates among them.
+
+With both pins moved, on Node.js 22.24.0 and npm 10.9.9, `npm ci --ignore-scripts` exits 0 and `npm install --package-lock-only` leaves the edited lockfile byte for byte as it is. Of the 77 packages in the lockfile, 62 declare a Node.js range and none an npm range, and all of them accept 22.24.0. `npm audit` and `npm audit --omit=dev` report 0 vulnerabilities. The root's dependencies do not change. The table at the top of this document keeps the pins of 2026-09-24, as it does for the packages updated since.
+
+Sources: [Node.js 22 changelog](https://github.com/nodejs/node/blob/v22.24.0/doc/changelogs/CHANGELOG_V22.md#22.24.0), [npm bundled with Node.js 22.24.0](https://github.com/nodejs/node/blob/v22.24.0/deps/npm/package.json), [npm 10.9.9 release notes](https://github.com/npm/cli/releases/tag/v10.9.9).
